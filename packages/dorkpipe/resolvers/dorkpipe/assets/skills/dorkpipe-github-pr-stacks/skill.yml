@@ -1,3 +1,0 @@
-name: dorkpipe-github-pr-stacks
-description: Create, repair, and review native GitHub stacks for dependent pull requests, with numbered titles and verified landing branches. Use when dependent PRs target each other or a user asks where a PR stack will land.
-short_description: Manage numbered GitHub PR stacks
