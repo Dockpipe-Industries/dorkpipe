@@ -1,0 +1,47 @@
+name: GitHub PR stack title
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: Stack title advisory
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare the title with the native GitHub stack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            exit 0
+          fi
+
+          if ! pull_request=$(gh api --hostname github.com \
+              -H 'X-GitHub-Api-Version: 2026-03-10' \
+              "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" 2>/dev/null); then
+            echo '::warning::Could not read native GitHub stack metadata.'
+            exit 0
+          fi
+
+          if ! jq -e '.stack != null' <<< "$pull_request" > /dev/null; then
+            exit 0
+          fi
+
+          position=$(jq -r '.stack.position' <<< "$pull_request")
+          size=$(jq -r '.stack.size' <<< "$pull_request")
+          trunk=$(jq -r '.stack.base.ref' <<< "$pull_request")
+          title=$(jq -r '.title' <<< "$pull_request")
+
+          ordinal="$position/$size"
+          case "$title" in
+            "[$ordinal → $trunk] "*|"[$ordinal on #"*" → $trunk] "*) ;;
+            *) printf '%s\n' '::warning::The PR title should start with its native position, stack size, and landing branch.' ;;
+          esac
