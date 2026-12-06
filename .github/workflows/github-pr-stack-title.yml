@@ -48,12 +48,13 @@ jobs:
             exit 0
           fi
 
-          if ! warnings=$(jq -r --argjson pr "$PR_NUMBER" --argjson source "$pull_request" '
+          membership=$(jq -c '.stack | {position, size}' <<< "$pull_request")
+          if ! warnings=$(jq -r --argjson pr "$PR_NUMBER" --argjson membership "$membership" '
               .base.ref as $trunk
               | .pull_requests as $layers
               | ($layers | length) as $size
-              | ($source.stack.position - 1) as $current
-              | if $size != $source.stack.size or $layers[$current].number != $pr then
+              | ($membership.position - 1) as $current
+              | if $size != $membership.size or $layers[$current].number != $pr then
                   error("Stack changed during lookup")
                 else
                   $layers | to_entries[]
