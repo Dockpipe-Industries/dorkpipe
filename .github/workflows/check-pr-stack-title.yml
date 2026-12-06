@@ -1,0 +1,12 @@
+name: Check PR stack title
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  stack-title:
+    uses: ./.github/workflows/github-pr-stack-title.yml
