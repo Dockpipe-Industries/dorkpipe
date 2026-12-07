@@ -1,7 +1,7 @@
 name: Stack event probe
 on:
   pull_request:
-    types: [opened, edited, stacked]
+    types: [opened, edited]
 permissions: {}
 jobs:
   probe:
