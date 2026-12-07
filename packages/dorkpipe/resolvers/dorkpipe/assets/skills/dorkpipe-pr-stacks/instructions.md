@@ -16,7 +16,7 @@ In the handoff, state the immediate target, final landing branch, and what mergi
 
 Read native membership from the pull request and [Stacks API](https://docs.github.com/en/rest/pulls/stacks). For a new stack of eligible PRs in one repository, pass the verified landing branch explicitly to `gh stack link --base <landing-branch> <bottom-pr-url> <top-pr-url>`; list every layer in order. To extend an existing stack, supply only the new upper PR numbers to `POST /repos/{owner}/{repo}/stacks/{stack_number}/add`. Read membership and order back before numbering titles. GitHub can land a contiguous native stack through the selected upper layer when its merge requirements pass. For a branch chain outside native stacks, use the verified immediate base to explain the merge result.
 
-The optional `check-pr-stack-title.yml` caller runs on supported PR events and calls the reusable `github-pr-stack-title.yml` workflow. Verify titles directly after changing membership. A title edit triggers the advisory. Once the caller is on the default branch, you can also run **Check PR stack title** from Actions with any open member’s PR number to check the full stack on demand.
+The optional `check-pr-stack-title.yml` caller runs on supported PR events and calls the reusable `github-pr-stack-title.yml` workflow. Verify titles directly after changing membership. A title edit can trigger the advisory. An edit made by a workflow using its `GITHUB_TOKEN` does not start an advisory run. Once the caller is on the default branch, you can also run **Check PR stack title** from Actions with any open member’s PR number to check the full stack on demand.
 
 ## GitLab
 
