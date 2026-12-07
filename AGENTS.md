@@ -34,6 +34,9 @@ Website/platform and private integrations stay separate. See REPOSITORY-MIGRATIO
 for provenance. The public Go SDK is pinned independently; native SDKs are excluded.
 Finish the direction audit and qualified staging checkpoint before new feature work.
 
+For dependent pull or merge requests, use the curated `dorkpipe-pr-stacks` skill
+to verify the chain, number its layers, and show the final landing branch.
+
 Agent guidance routes through [docs/agents/index.yaml](docs/agents/index.yaml).
 Dockpipe and PipeLang own their language extensions; historical extraction records
 do not restore those implementations here.
