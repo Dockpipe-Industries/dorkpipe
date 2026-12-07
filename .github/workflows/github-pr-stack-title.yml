@@ -83,3 +83,5 @@ jobs:
               printf '::warning::%s\n' "${warning//%/%25}"
             done <<< "$warnings"
           fi
+
+          printf '::notice::Checked open PR titles in stack #%s.\n' "$stack_number"
