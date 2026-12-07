@@ -9,4 +9,5 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Record only event metadata
-        run: jq -c '{action, number, head: .pull_request.head.sha, stack: .pull_request.stack.number}' "$GITHUB_EVENT_PATH"
+        run: |
+          jq -c '{action, number, head: .pull_request.head.sha, stack: .pull_request.stack.number}' "$GITHUB_EVENT_PATH"
