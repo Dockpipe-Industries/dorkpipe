@@ -2,7 +2,7 @@ name: Check PR stack title
 
 on:
   pull_request:
-    types: [opened, reopened, edited, synchronize, ready_for_review]
+    types: [opened, reopened, edited, synchronize, ready_for_review, stacked]
   workflow_dispatch:
     inputs:
       pr_number:
