@@ -3,6 +3,12 @@ name: Check PR stack title
 on:
   pull_request:
     types: [opened, reopened, edited, synchronize, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number in the stack to check
+        type: number
+        required: true
 
 permissions:
   pull-requests: read
@@ -10,3 +16,5 @@ permissions:
 jobs:
   stack-title:
     uses: ./.github/workflows/github-pr-stack-title.yml
+    with:
+      pr_number: ${{ inputs.pr_number || github.event.pull_request.number }}

@@ -8,7 +8,7 @@ In a linear stack, the bottom request targets the landing branch and each upper 
 
 ## Label and explain the landing order
 
-Use the host's stack feature when it supports the verified chain. Otherwise describe it as a branch chain and link the adjacent requests. Number verified layers from the bottom, using titles such as `[2/4 → dev] Review the wire replay`. A title may also name the parent, for example `[2/4 on #18 → dev]` on GitHub or `[2/4 on !18 → dev]` on GitLab. Show a sibling's immediate target in its title and keep ordinal positions for the verified chain.
+Keep verification requests read-only. Create or extend provider stack membership only when authorized, and use the host's stack feature when it supports the verified chain. Otherwise describe it as a branch chain and link the adjacent requests. Number verified layers from the bottom, using titles such as `[2/4 → dev] Review the wire replay`. A title may also name the parent, for example `[2/4 on #18 → dev]` on GitHub or `[2/4 on !18 → dev]` on GitLab. Show a sibling's immediate target in its title and keep ordinal positions for the verified chain.
 
 In the handoff, state the immediate target, final landing branch, and what merging a given request today actually lands. Include the native stack page when available. Recheck metadata, exact heads, current diffs, required checks, and unresolved review threads after an edit, a retarget, or a lower-layer merge. Refresh the numbering when the chain changes. Coordinate changes to shared layers with their owners. Leave approval, merge, queueing, and auto-merge to the user unless expressly authorized.
 
@@ -16,7 +16,7 @@ In the handoff, state the immediate target, final landing branch, and what mergi
 
 Read native membership from the pull request and [Stacks API](https://docs.github.com/en/rest/pulls/stacks). For a new stack of eligible PRs in one repository, pass the verified landing branch explicitly to `gh stack link --base <landing-branch> <bottom-pr-url> <top-pr-url>`; list every layer in order. To extend an existing stack, supply only the new upper PR numbers to `POST /repos/{owner}/{repo}/stacks/{stack_number}/add`. Read membership and order back before numbering titles. GitHub can land a contiguous native stack through the selected upper layer when its merge requirements pass. For a branch chain outside native stacks, use the verified immediate base to explain the merge result.
 
-DorkPipe's optional `github-pr-stack-title.yml` caller checks every open layer on supported PR events. After changing stack membership, verify the titles directly. Title edits trigger the advisory.
+The optional `check-pr-stack-title.yml` caller runs on supported PR events and calls the reusable `github-pr-stack-title.yml` workflow. Verify titles directly after changing membership. A title edit triggers the advisory. Once the caller is on the default branch, you can also run **Check PR stack title** from Actions with any open member’s PR number to check the full stack on demand.
 
 ## GitLab
 

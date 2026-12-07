@@ -2,6 +2,11 @@ name: GitHub PR stack title
 
 on:
   workflow_call:
+    inputs:
+      pr_number:
+        description: Pull request number in the stack to check
+        required: true
+        type: number
 
 permissions:
   pull-requests: read
@@ -15,12 +20,12 @@ jobs:
       - name: Compare the title with the native GitHub stack
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         shell: bash
         run: |
           set -euo pipefail
 
-          if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
             exit 0
           fi
 
