@@ -41,3 +41,29 @@ to verify the chain, number its layers, and show the final landing branch.
 Agent guidance routes through [docs/agents/index.yaml](docs/agents/index.yaml).
 Dockpipe and PipeLang own their language extensions; historical extraction records
 do not restore those implementations here.
+
+## Parameter wrapping and method documentation
+
+- When a method or function declaration wraps, keep the first parameter on the
+  declaration line. Put each remaining parameter on its own line, indented one
+  level from the declaration. Follow language syntax and any required formatter.
+- Use language-native documentation comments for public methods and functions,
+  such as `///` XML comments in C#. Document private helpers the same way when
+  callers need to know about a deadline, a side effect, or a failure condition.
+  Describe the contract and meaningful parameters, results, cancellation, and
+  failure behavior where they affect callers.
+
+## Structured data and JSON
+
+Apply this rule to authored code, tests, fixtures, and build tooling.
+
+- Use typed request, response, and configuration models for structured data.
+  Serialize and parse them through the language's standard library or the
+  repository's existing codecs.
+- In PipeLang, use `json(...) Record` and the generated codecs for stable
+  schemas. Use `JsonNode` for genuinely dynamic payloads and the SDK JSON
+  writer for dynamic structures.
+- Never build JSON through string concatenation, interpolation, or handwritten
+  escaping. Compare decoded values in tests. Keep raw JSON for tests that
+  deliberately verify malformed input, exact wire bytes, protocol framing,
+  or bounded streaming, and document why those bytes matter.
