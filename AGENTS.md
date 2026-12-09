@@ -41,3 +41,13 @@ to verify the chain, number its layers, and show the final landing branch.
 Agent guidance routes through [docs/agents/index.yaml](docs/agents/index.yaml).
 Dockpipe and PipeLang own their language extensions; historical extraction records
 do not restore those implementations here.
+
+## Parameter wrapping and method documentation
+
+- When a method or function declaration wraps, keep the first parameter on the
+  declaration line. Put each remaining parameter on its own line, indented one
+  level from the declaration. Follow language syntax and any required formatter.
+- Use the language's built-in documentation syntax where available for public
+  methods and functions, and for internal ones with behavior callers need to
+  understand. Document the contract and any non-obvious parameters, return
+  values, failure modes, cancellation, or side effects.
