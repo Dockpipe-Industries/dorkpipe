@@ -2,6 +2,8 @@ name: Repository contracts
 on:
   push:
     branches: [js/dev, dev, staging, master]
+  merge_group:
+    types: [checks_requested]
   pull_request:
   workflow_dispatch:
 permissions:

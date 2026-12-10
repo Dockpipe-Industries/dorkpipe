@@ -14,6 +14,7 @@ A pinned Go compatibility SDK builds/tests the helpers independently; verified s
 - Inspect instructions and read-only Git state first. Preserve staged, unstaged, untracked and unrelated work. Git lifecycle uses runtime session actions; no raw Git mutations. Commit, push, publication, hosted dispatch and live startup require user authorization.
 - Initialize the root with `dockpipe init`, preserving existing files. Run `dockpipe --workflow-file workflows/check/config.yml`; use declared root `build`/`test` workflows for builds/tests. Inspect their `workflows/<name>/config.yml`. Workflow = what, runtime = where, resolver = tool/profile, strategy = lifecycle. Keep scripts/assets workflow-owned; reuse existing helpers. Validate changed YAML with `dockpipe workflow validate <path>`.
 - Follow local architecture and readable code conventions. Preserve ABI, errors/cancellation and performance contracts. Keep generated outputs ignored and credentials as references. Verify sandbox capabilities; never bypass restrictions.
+- Preserve blank lines between logical sections. Do not compress or remove spacing that aids readability.
 - Report changed areas, checks, skips, artifacts and limits. Distinguish scaffold/local/offscreen, installed-SDK/native-interactive and hosted/release proof. Update canonical docs without duplicate guidance.
 
 The pinned DockPipe bootstrap uses explicit root workflow files: `dockpipe --workflow-file workflows/check/config.yml` and the corresponding file for other root workflows. This avoids the older named-workflow asset lookup issue; preserve package-local workflow assets. Qualify named execution when upgrading the CLI lock.
@@ -34,6 +35,38 @@ Website/platform and private integrations stay separate. See REPOSITORY-MIGRATIO
 for provenance. The public Go SDK is pinned independently; native SDKs are excluded.
 Finish the direction audit and qualified staging checkpoint before new feature work.
 
+For dependent pull or merge requests, use the curated `dorkpipe-pr-stacks` skill
+to verify the chain, number its layers, and show the final landing branch.
+
 Agent guidance routes through [docs/agents/index.yaml](docs/agents/index.yaml).
 Dockpipe and PipeLang own their language extensions; historical extraction records
 do not restore those implementations here.
+
+## Parameter wrapping and method documentation
+
+- When a method or function declaration wraps, keep the first parameter on the
+  declaration line. Put each remaining parameter on its own line, indented one
+  level from the declaration. Follow language syntax and any required formatter.
+- Use language-native documentation comments for public methods and functions,
+  such as `///` XML comments in C#. Document private helpers the same way when
+  callers need to know about a deadline, a side effect, or a failure condition.
+  Describe the contract and meaningful parameters, results, cancellation, and
+  failure behavior where they affect callers.
+
+## Structured data and JSON
+
+Apply this rule to authored code, tests, fixtures, and build tooling.
+
+- Use typed request, response, and configuration models for structured data.
+  Serialize and parse them through the language's standard library or the
+  repository's existing codecs.
+- In PipeLang, use `json(...) Record` and the generated codecs for stable
+  schemas. Use `JsonNode` for genuinely dynamic payloads and the SDK JSON
+  writer for dynamic structures.
+- Use serializers or codecs to produce JSON. Compare decoded values in tests.
+  Never assemble JSON through string concatenation, interpolation, or
+  handwritten escaping outside intentional raw test fixtures.
+- Tests may use or generate raw JSON when they deliberately exercise malformed
+  input, exact wire bytes, protocol framing, or a size or streaming limit.
+  Document the property or threshold under test and why the fixture needs
+  control of the raw input.
