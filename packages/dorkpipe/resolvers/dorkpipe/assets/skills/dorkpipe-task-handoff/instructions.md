@@ -53,6 +53,9 @@ objective_authority: <state>
 objective_state: <state>
 context_pressure_signals: <why handoff was offered, or not_applicable>
 
+Persistent goal:
+<source goal status, exact objective if active, remaining limits, ownership transfer result and receiver instructions>
+
 Objective contract:
 <authorized objective, done_when, invariants, exclusions, verification and terminal policy>
 
@@ -80,6 +83,36 @@ the prompt self-contained without replaying chronology. Target 500-900 words unl
 inventory genuinely requires more. Prefer counts plus a digest and only boundary-relevant paths over
 full inventories or per-file hashes.
 
+## Transfer persistent goal ownership
+
+Keep one active owner per objective. Before preparing the prompt, inspect the host's goal
+state separately from the conversation. Distinguish an active goal from a paused or terminal
+goal, no goal, and unknown state. Never activate an inactive goal or invent one from chat.
+An ordinary handoff without a persistent goal still follows the existing delivery rules.
+
+For an active goal, carry the exact objective, completion criteria, authority, stop conditions
+and remaining budget. Include these steps in the continuation prompt, ahead of execution:
+
+1. Verify the source released ownership using the transfer receipt or confirmed pause in
+   the prompt. Inspect the receiving task's own goal state before creating anything.
+2. Keep a matching active goal. If absent, create the transferred goal once with the carried
+   constraints. Never overwrite a different goal, restart a paused goal or reset a budget.
+3. Read back the receiver's active goal and verify the objective and limits before doing work.
+   If ownership is uncertain or the host cannot preserve the constraints, stop and report the
+   specific action needed. Never start a second execution loop.
+
+Prefer an atomic host transfer when available. Otherwise, after preparing the prompt and
+checking the delivery route, pause only the matching source goal when authorized and verify
+the paused state before dispatch. Record that result in the prompt. If the host requires
+an explicit pause request and the user has only requested a handoff, explain the requirement
+and obtain that instruction before dispatch. If goal controls are missing, give the manual
+step needed to release ownership before the receiver starts. Never mark the goal
+complete or blocked to silence the source. A task ID alone does not prove goal activation.
+
+If delivery fails after a pause, report the paused goal and preserve the prompt for recovery.
+If creation is uncertain, reconcile the original request before any retry. Never create a
+replacement task or resume the source while another owner may exist.
+
 ## Set the receiver contract
 
 The user request authorizes creation of exactly one fresh task for this handoff. It does not impose
@@ -95,7 +128,9 @@ checkpoint justifies reopening it.
 - When the user explicitly requests handoff or continuation, create one fresh task without a second confirmation.
 - Use the host-native task capability, the same project and saved checkout, and no worktree unless requested.
 - Before concluding no task capability exists, check the current tool list for a host-native session/task-spawn tool. That is the host-native task capability this skill means, not a separate external API.
-- After successful creation, report the new task and stop the old task.
+- After successful creation, report the new task and any verified source goal status, then stop.
+  Do not poll the receiver, relay its progress, duplicate work or start a monitoring automation.
+  If the old task wakes again, honor the recorded transfer and leave execution to the receiver.
 - Only if no such tool is present after checking, return the exact paste-ready prompt and state that it was not created.
 
 Never invoke the fresh task's execution skill in the old task. Never create more than one task from
