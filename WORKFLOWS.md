@@ -2,8 +2,7 @@
 
 Use an installed, explicitly selected DockPipe binary from this repository root.
 `dockpipe --workflow-file workflows/check/config.yml` validates the workflow declarations and SDK importer rejection
-cases. `editor.candidate` installs locked npm dependencies, tests and creates versioned
-VSIX candidates; it requires network access and the declared Node toolchain.
+cases.
 
 For local Go builds, select immutable local SDK inputs:
 
@@ -16,9 +15,7 @@ dockpipe --workflow-file workflows/test/config.yml
 ```
 
 `build` skips tests; `test` runs both Go module suites and builds four helper binaries.
-`test.integration` additionally requires `DORKPIPE_TEST_PIPEON_SOURCE`, the absolute
-explicit Pipeon package source root. Ordinary tests keep that cross-repository lane
-separate. Native SQLite evidence still requires its own opt-in/host qualification.
+Native SQLite evidence still requires its own opt-in/host qualification.
 The two modules consume the extracted SDK through temporary module files, never an
 implicit sibling DockPipe source directory. Candidate attempts and caches are scoped
 artifacts. The `package.candidate` workflow prepares tested Linux amd64 tools in its owned
@@ -47,8 +44,7 @@ explicitly downloads public Go dependencies with checksum verification, and test
 offline. The candidate also runs the DorkPipe shell suite in an isolated fixture made
 from the verified SDK, tracked package source, test-only Go workspace files and prepared
 tools. Its per-attempt fixture inventory and result are included with the Go candidate
-delivery and checksums. The ordinary shell lane does not import a sibling Pipeon checkout;
-`test.integration` remains the separate explicit Pipeon source lane. Local `build`, `test`
+delivery and checksums. Local `build`, `test`
 and `package.candidate` input paths remain supported.
 
 The public SDK release is selected entirely by `release/sdk-source.lock.json` and
@@ -68,7 +64,7 @@ Hosted workflows read the exact CLI archive URL, version and checksum from
 execution. SDK selections must match `release/dependencies.lock.json`, including
 version, source commit, inventory, manifest and archive digests. Upgrade these
 committed locks and rerun consumer checks together. Official Actions references also
-pin verified full commit SHAs. Hosted SDK/editor candidate qualification remains pending. Inspect
+pin verified full commit SHAs. Hosted SDK candidate qualification remains pending. Inspect
 `.github/workflows/` before dispatch.
 
 A local checksummed Go compatibility SDK has qualified both module suites and the four
@@ -85,15 +81,10 @@ pinned inputs; local artifact-consumer evidence does not establish remote instal
 upgrade or rollback qualification. Controlled package-feed consumers must pin the
 immutable published version and archive digest after its release is qualified.
 
-The Go candidate workflow also runs `editor.candidate`, `package.compile` and
-`package.delivery` against the pinned CLI and approved SDK. `package.delivery` accepts
-only the validator's exact 26-leaf Linux amd64 store and the two editor VSIXs whose
-bytes match `extensions.json`. It freezes `dorkpipe-packages-0.6.5-linux-amd64.tar.gz`
-with the inherited LICENSE, both VSIXs, and a deterministic
-`dockpipe-language-test-sdk-0.0.2.tar.gz` containing the ten curated language-support
-source files and their `editor-source.json` receipt. `delivery-provenance.json` and
-`SHA256SUMS` cover all four assets outside the validated store. A staging-branch push
-uploads those exact files to the
+The Go candidate workflow runs `package.compile` and `package.delivery`.
+The delivery contains the validated Linux amd64 store of 26 packages and the
+inherited LICENSE in a deterministic archive, plus `delivery-provenance.json`
+and `SHA256SUMS`. A staging-branch push uploads those files to the
 public prerelease `v0.6.5-staging.<source SHA prefix>`. The release points at the
 full source commit and cannot replace an existing asset with different bytes.
 Publication retries compare all remote bytes before accepting an existing release.
@@ -106,4 +97,4 @@ Both release publishers require GitHub metadata identifying exactly
 Malformed or mismatched metadata fails before release writes or asset consumption.
 Staging and master package-host promotion preserve their existing environment gates
 and immutable candidate/release paths. Frozen historical 0.6.4 assets stay unchanged;
-public package candidates use 0.6.5 and retain the existing editor identities/versions.
+public package candidates use 0.6.5.

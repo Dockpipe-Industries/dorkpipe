@@ -1,0 +1,3 @@
+name: dorkpipe-pr-stacks
+description: Create, review, and repair dependent pull or merge requests with verified landing branches, numbered titles, and clear merge order. Use for stacks on GitHub, GitLab, Bitbucket, or Azure Repos and when deciding whether a separate review request is superseded.
+short_description: Manage numbered PR and MR stacks
