@@ -1,10 +1,10 @@
 # DorkPipe agent guide
 
-DorkPipe owns the agentic package/harness, separate MCP package and companion editor integration. It consumes generic Dockpipe primitives. AI features, including knowledge/context, chat and model integrations, belong to DorkPipe and contribute to the existing DockPipe app, CLI and unified MCP gateway. They do not define a separate DockPipe AI app/package; this integration remains backlog work pending direction review.
+DorkPipe owns the agentic package/harness and separate MCP package. It consumes generic Dockpipe primitives. AI features, including knowledge/context, chat and model integrations, belong to DorkPipe and contribute to the existing DockPipe app, CLI and unified MCP gateway. They do not define a separate DockPipe AI app/package; this integration remains backlog work pending direction review.
 
-Read `packages/dorkpipe/README.md`, `README-dorkpipe-workflows.md` beside it and affected package manifests/helpers/tests for orchestration; `packages/dorkpipe-mcp/README.md` for MCP; `tooling/vscode-extensions/README.md` and `.github/workflows/editor-candidates.yml` for editor work. Extraction evidence is in `README.md`, `MIGRATION-SOURCES.json` and `EDITOR-MIGRATION-SOURCES.json`.
+Read `packages/dorkpipe/README.md`, `README-dorkpipe-workflows.md` beside it and affected package manifests/helpers/tests for orchestration; `packages/dorkpipe-mcp/README.md` for MCP. Extraction evidence is in `README.md`, `MIGRATION-SOURCES.json` and `EDITOR-MIGRATION-SOURCES.json`.
 
-Preserve `dorkpipe`/`dorkpipe.mcp` identities and relative layouts. Package logic stays in package YAML/assets/scripts/helpers. Pipeon consumes versioned VSIX artifacts with integrity checks; do not duplicate editor implementations. Preserve provider-neutral contracts, approval evidence and runtime-owned session lifecycle. Workflows must improve quality, safety, cost, review effort or rerun value over one strong direct worker.
+Preserve `dorkpipe`/`dorkpipe.mcp` identities and relative layouts. Package logic stays in package YAML/assets/scripts/helpers. DockPipe and PipeLang own their respective VS Code extensions. Keep editor migration records as historical provenance. Preserve provider-neutral contracts, approval evidence and runtime-owned session lifecycle. Workflows must improve quality, safety, cost, review effort or rerun value over one strong direct worker.
 
 A pinned Go compatibility SDK builds/tests the helpers independently; verified source hooks consume prepared artifacts; the earlier private package feed was qualified; this public source transition requires new hosted qualification. Read `WORKFLOWS.md` and `tooling/go_candidate.py` for the candidate contract. Do not conceal dependencies behind sibling paths or retire originals from compilation alone. Preserve inherited Apache-2.0 and provenance; private visibility does not alter inherited rights.
 
@@ -28,8 +28,7 @@ DORK-001 owns the new optional knowledge/graph/context initiative; DockPipe owns
 extension contracts. Preserve the extraction and current package compatibility. The target single
 gateway integration is backlog work, not a claim that the existing separate MCP package is retired.
 
-Repository ownership: this public repository owns reusable DorkPipe packages, MCP,
-editor integrations and the DORK-001/DORK-002 feature backlog. The original repository
+Repository ownership: this public repository owns reusable DorkPipe packages, MCP and the DORK-001/DORK-002 feature backlog. The original repository
 was renamed to private `dorkpipe-platform`; its history and frozen releases remain there.
 Website/platform and private integrations stay separate. See REPOSITORY-MIGRATION.json
 for provenance. The public Go SDK is pinned independently; native SDKs are excluded.

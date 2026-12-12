@@ -1,14 +1,15 @@
 # DorkPipe
 
 DorkPipe is an optional, independently versioned DockPipe package for governed AI
-workflows and agent tooling. Its package sources, MCP compatibility bridge and editor
-integrations are maintained here. DockPipe core remains usable independently.
+workflows and agent tooling. Its package sources and MCP compatibility bridge
+are maintained here. DockPipe owns workflow YAML support and PipeLang owns the
+`.pipe` extension. DockPipe core remains usable independently.
 
 ## Build and validation
 
 Use the pinned DockPipe compiler and generic Go compatibility SDK in `release/`.
 [WORKFLOWS.md](WORKFLOWS.md) describes root DockPipe workflows for checks, builds,
-package candidates and editor tests. SDK downloads do not require private repository
+tests and package candidates. SDK downloads do not require private repository
 access. Credentials for hosted package uploads stay in protected release environments.
 
 This repository transition targets DorkPipe 0.6.5. Earlier 0.6.4 staging artifacts

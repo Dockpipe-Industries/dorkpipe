@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Validate one frozen public release and publish its exact assets to R2."""
 import argparse
-import gzip
 import hashlib
 import json
 import mimetypes
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -20,8 +19,11 @@ PRODUCT = 'dorkpipe'
 REPOSITORY = 'Dockpipe-Industries/dorkpipe'
 VERSION = '0.6.5'
 PACKAGE_COUNT = 26
-REQUIRED_ASSETS = {'delivery-provenance.json', 'dockpipe-language-test-sdk-0.0.2.tar.gz', 'pipeon-0.0.7.vsix', 'dockpipe-language-support-0.0.2.vsix', 'dorkpipe-packages-0.6.5-linux-amd64.tar.gz', 'SHA256SUMS'}
-MAX_ASSETS = 6
+REQUIRED_ASSETS = {
+    'delivery-provenance.json',
+    f'{PRODUCT}-packages-{VERSION}-linux-amd64.tar.gz',
+    'SHA256SUMS',
+}
 MAX_ASSET_BYTES = 512 << 20
 MAX_TOTAL_BYTES = 768 << 20
 MAX_METADATA_BYTES = 2 << 20
@@ -85,7 +87,7 @@ def source_lock(root):
             or tag != f'v{VERSION}-staging.{source_sha[:12]}'):
         raise ValueError('Package-host source lock has an invalid release identity')
     assets = lock.get('assets')
-    if not isinstance(assets, list) or len(assets) != len(REQUIRED_ASSETS) or len(assets) > MAX_ASSETS:
+    if not isinstance(assets, list) or len(assets) != len(REQUIRED_ASSETS):
         raise ValueError('Package-host asset count differs from product contract')
     names = []
     for asset in assets:
@@ -242,82 +244,6 @@ def verify_store(root, store):
     return manifest
 
 
-def verify_seed(root, seed_path):
-    pin = json.loads(read_regular(root / 'release/dependencies.lock.json', 64 << 10))['dorkpipe_resolver']
-    source = json.loads(read_regular(root / 'release/dependency-source.lock.json', 64 << 10))
-    entry = json.loads(read_regular(root / 'release/package-host-dependency.lock.json', 64 << 10))
-    pinned = entry.get('resolver')
-    if (entry.get('schema') != 1 or source.get('repository') != REPOSITORY
-            or source.get('tag') != f"dorkpipe-inputs-0.6.3.{source.get('source_dorkpipe_sha', '')[:12]}"
-            or not re.fullmatch(r'[0-9a-f]{40}', source.get('source_dorkpipe_sha', ''))
-            or entry.get('source_dorkpipe_sha') != source['source_dorkpipe_sha']
-            or entry.get('seed_release_tag') != source['tag']
-            or not isinstance(pinned, dict)
-            or pin.get('kind') != 'resolver'
-            or {key: pinned.get(key) for key in pin if key != 'kind'} != {key: value for key, value in pin.items() if key != 'kind'}
-            or pinned.get('name') != 'dorkpipe' or pinned.get('version') != '0.6.3'):
-        raise ValueError('Pipeon resolver seed differs from committed dependency pins')
-    if seed_path.name != pin['tarball'] or seed_path.stat().st_size != pin['size_bytes'] or digest(seed_path) != pin['sha256']:
-        raise ValueError('Pipeon resolver seed bytes differ from committed dependency pin')
-    from validate_package_store import ExpansionBudget, manifest_scalar
-    ownership = json.loads(read_regular(root / 'release/package-ownership.json', 64 << 10))
-    prefix = 'resolvers/dorkpipe'
-    seen = set()
-    package_manifest = None
-    license_digest = None
-    with gzip.open(seed_path, 'rb') as compressed:
-        with tarfile.open(fileobj=ExpansionBudget(compressed), mode='r|') as archive:
-            for member in archive:
-                canonical = member.name.rstrip('/') if member.isdir() else member.name
-                parsed = PurePosixPath(canonical)
-                if (len(seen) >= 20000 or canonical != parsed.as_posix()
-                        or parsed.is_absolute() or '..' in parsed.parts or '\\' in canonical
-                        or ':' in canonical or canonical in seen
-                        or (canonical != prefix and not canonical.startswith(prefix + '/'))
-                        or not (member.isfile() or member.isdir())):
-                    raise ValueError('Pipeon resolver seed contains an unsafe member')
-                seen.add(canonical)
-                if canonical in {prefix + '/package.yml', prefix + '/LICENSE'}:
-                    if not member.isfile() or member.size > 64 << 10:
-                        raise ValueError('Pipeon resolver seed manifest exceeds capacity')
-                    payload = archive.extractfile(member).read((64 << 10) + 1)
-                    if canonical.endswith('/package.yml'):
-                        package_manifest = payload.decode()
-                    else:
-                        license_digest = hashlib.sha256(payload).hexdigest()
-    if package_manifest is None or license_digest != ownership['license_sha256']:
-        raise ValueError('Pipeon resolver seed has incorrect package manifest or license')
-    expected = {'name': 'dorkpipe', 'kind': 'resolver', 'version': '0.6.3',
-                'namespace': 'dockpipeproject', 'license': 'Apache-2.0',
-                'min_dockpipe_version': pinned['min_dockpipe_version']}
-    if any(manifest_scalar(package_manifest, field) != value for field, value in expected.items()):
-        raise ValueError('Pipeon resolver seed identity differs from pinned catalog')
-    return entry, pinned
-
-
-def acquire_seed(root, scratch, supplied):
-    pin = json.loads(read_regular(root / 'release/dependencies.lock.json', 64 << 10))['dorkpipe_resolver']
-    source = json.loads(read_regular(root / 'release/dependency-source.lock.json', 64 << 10))
-    if supplied is None:
-        release = json.loads(run(['gh', 'api',
-                                  f"repos/{REPOSITORY}/releases/tags/{source['tag']}"]).stdout)
-        matching = [asset for asset in release.get('assets', []) if asset.get('name') == pin['tarball']]
-        if (release.get('tag_name') != source['tag'] or release.get('draft') is not False
-                or len(matching) != 1 or matching[0].get('size') != pin['size_bytes']
-                or matching[0].get('digest') != f"sha256:{pin['sha256']}"):
-            raise ValueError('Pipeon frozen seed release differs from committed dependency pin')
-        run(['gh', 'release', 'download', source['tag'], '--repo', REPOSITORY,
-             '--pattern', pin['tarball'], '--dir', str(scratch)])
-        supplied = scratch / pin['tarball']
-    return verify_seed(root, supplied)
-
-
-def require_dependency_closure(manifest, requirements):
-    resolver_names = {entry['name'] for entry in manifest['packages']['resolvers']}
-    if 'dorkpipe' not in requirements or not requirements.issubset(resolver_names):
-        raise ValueError('Pipeon package feed has an unresolved resolver dependency')
-
-
 def verify_feed_entries(manifest, store):
     expected = set()
     for section in ('resolvers', 'workflows'):
@@ -337,42 +263,16 @@ def verify_feed_entries(manifest, store):
     expected.add('packages-store-manifest.json')
     if {path.name for path in store.iterdir()} != expected:
         raise ValueError('Package feed has extra or missing files')
-    if len(manifest['packages']['resolvers']) + len(manifest['packages']['workflows']) != PACKAGE_COUNT + (PRODUCT == 'pipeon'):
+    if len(manifest['packages']['resolvers']) + len(manifest['packages']['workflows']) != PACKAGE_COUNT:
         raise ValueError('Package feed dependency closure is incomplete')
 
 
-def prepare_feed(root, directory, bundle, seed_archive=None):
+def prepare_feed(root, directory, bundle):
     store = unpack_store(bundle, directory)
     ownership = json.loads(read_regular(root / 'release/package-ownership.json', 64 << 10))
     if digest(directory / 'LICENSE', 64 << 10) != ownership['license_sha256']:
         raise ValueError('Frozen package bundle license differs from ownership')
     manifest = verify_store(root, store)
-    if PRODUCT == 'pipeon':
-        dependency, resolver = acquire_seed(root, directory, seed_archive)
-        seed = seed_archive or directory / resolver['tarball']
-        target = store / resolver['tarball']
-        if seed != target:
-            target.write_bytes(read_regular(seed, MAX_ASSET_BYTES))
-        (store / (resolver['tarball'] + '.sha256')).write_text(resolver['sha256'] + '\n')
-        manifest['packages']['resolvers'].append(resolver)
-        manifest['packages']['resolvers'].sort(key=lambda item: (item['name'], item['version']))
-        manifest['dependency_provenance'] = {
-            'resolver': {'name': resolver['name'], 'version': resolver['version'],
-                         'sha256': resolver['sha256'], 'size_bytes': resolver['size_bytes']},
-            'source_dorkpipe_sha': dependency['source_dorkpipe_sha'],
-            'seed_release_tag': dependency['seed_release_tag'],
-        }
-        (store / 'packages-store-manifest.json').write_text(json.dumps(manifest, sort_keys=True, indent=2) + '\n')
-        from validate_package_store import manifest_sequence
-        requirements = set()
-        for entry in manifest['packages']['resolvers'] + manifest['packages']['workflows']:
-            with tarfile.open(store / entry['tarball'], 'r:gz') as archive:
-                path = f"{'resolvers' if entry in manifest['packages']['resolvers'] else 'workflows'}/{entry['name']}/package.yml"
-                member = archive.getmember(path)
-                if member.size > 64 << 10:
-                    raise ValueError('Package dependency manifest exceeds capacity')
-                requirements.update(manifest_sequence(archive.extractfile(member).read().decode(), 'requires_resolvers'))
-        require_dependency_closure(manifest, requirements)
     verify_feed_entries(manifest, store)
     return store
 
@@ -469,7 +369,6 @@ def main():
     parser.add_argument('--source-sha')
     parser.add_argument('--channel', choices=('staging', 'production'))
     parser.add_argument('--publish', action='store_true')
-    parser.add_argument('--seed-archive', type=Path)
     args = parser.parse_args()
     if args.mode == 'local' and args.publish:
         parser.error('Local validation cannot publish')
@@ -484,11 +383,9 @@ def main():
         if args.delivery is not None or args.source_sha is not None:
             parser.error('Pinned publication accepts no delivery or source override')
         lock = source_lock(root)
-    if PRODUCT != 'pipeon' and args.seed_archive is not None:
-        parser.error('Only Pipeon accepts a pinned resolver seed')
     if args.mode == 'local':
         with tempfile.TemporaryDirectory(prefix=f'{PRODUCT}-package-feed-') as temporary:
-            prepare_feed(root, Path(temporary), args.delivery / bundle_name(), args.seed_archive)
+            prepare_feed(root, Path(temporary), args.delivery / bundle_name())
         print(f"Validated local frozen {PRODUCT} package feed from {lock['source_sha']}")
         return
     verify_release(lock)
@@ -496,7 +393,7 @@ def main():
         directory = Path(temporary)
         download_and_validate(lock, directory)
         with tempfile.TemporaryDirectory(prefix=f'{PRODUCT}-store-') as extracted:
-            store = prepare_feed(root, Path(extracted), directory / bundle_name(), args.seed_archive)
+            store = prepare_feed(root, Path(extracted), directory / bundle_name())
             if args.mode == 'frozen':
                 local = {asset['name']: asset for asset in lock['assets']}
                 for name, asset in local.items():

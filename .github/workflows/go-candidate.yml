@@ -52,7 +52,6 @@ jobs:
       - name: Compile and freeze package delivery
         id: delivery
         run: |
-          dockpipe --workflow-file workflows/editor.candidate/config.yml
           dockpipe --workflow-file workflows/package.compile/config.yml
           dockpipe --workflow-file workflows/package.delivery/config.yml
           printf 'delivery=%s\n' "$(cat "$(dockpipe scope workflow package.delivery delivery.path)")" >> "$GITHUB_OUTPUT"

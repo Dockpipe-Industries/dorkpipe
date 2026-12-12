@@ -1,5 +1,5 @@
 name: package.delivery
-description: Assemble the validated package store and qualified editors for immutable release
+description: Assemble the validated package store for immutable release
 
 docker_preflight: false
 steps:
