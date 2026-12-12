@@ -131,7 +131,6 @@ def shell_test_environment(dockpipe_bin):
             environment.pop(name)
     environment.pop('CI', None)
     environment.pop('GOWORK', None)
-    environment.pop('DORKPIPE_TEST_PIPEON_SOURCE', None)
     environment.update(DOCKPIPE_BIN=str(dockpipe_bin), GOPROXY='off', GOSUMDB='off',
                        GOENV='off', GOTOOLCHAIN='local')
     return environment

@@ -55,29 +55,6 @@ def read_metadata(path, maximum):
     return payload
 
 
-def editor_asset_names():
-    source_root = Path(__file__).resolve().parents[1]
-    names = set()
-    for extension in ('dockpipe-language-support', 'pipeon'):
-        manifest_path = source_root / f'tooling/vscode-extensions/{extension}/package.json'
-        manifest = json.loads(read_metadata(manifest_path, MAX_CHECKSUM_BYTES))
-        version = manifest.get('version')
-        if not isinstance(version, str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
-            raise ValueError(f'Invalid editor source version: {extension}')
-        names.add(f'{extension}-{version}.vsix')
-    return names
-
-
-def editor_source_asset_name():
-    source_root = Path(__file__).resolve().parents[1]
-    manifest_path = source_root / 'tooling/vscode-extensions/dockpipe-language-support/package.json'
-    manifest = json.loads(read_metadata(manifest_path, MAX_CHECKSUM_BYTES))
-    version = manifest.get('version')
-    if not isinstance(version, str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
-        raise ValueError('Invalid language-support source version')
-    return f'dockpipe-language-test-sdk-{version}.tar.gz'
-
-
 MAX_RELEASE_METADATA_BYTES = 2 << 20
 MAX_RELEASE_PAGES = 5
 
@@ -141,9 +118,9 @@ def publish(delivery):
             or provenance.get('version') != '0.6.5' or provenance.get('package_count') != 26):
         raise ValueError('Delivery provenance differs from release source')
     entries = provenance.get('files')
-    exact_names = editor_asset_names() | {PACKAGE_ASSET, editor_source_asset_name()}
-    if not isinstance(entries, list) or len(entries) != 4:
-        raise ValueError('Delivery must contain two editors, one package archive and one source SDK')
+    exact_names = {PACKAGE_ASSET}
+    if not isinstance(entries, list) or len(entries) != len(exact_names):
+        raise ValueError('Delivery must contain one package archive')
     expected = {}
     expected_sizes = {}
     for entry in entries:
@@ -158,7 +135,7 @@ def publish(delivery):
         expected[name] = entry['sha256']
         expected_sizes[name] = entry['bytes']
     if set(expected) != exact_names:
-        raise ValueError('Delivery provenance differs from exact editor versions')
+        raise ValueError('Delivery provenance differs from the expected package inventory')
     expected['delivery-provenance.json'] = file_digest(provenance_path)
     sums_path = delivery / 'SHA256SUMS'
     sums_payload = read_metadata(sums_path, MAX_CHECKSUM_BYTES)
@@ -182,7 +159,7 @@ def publish(delivery):
             'tag_name': tag,
             'target_commitish': source_sha,
             'name': f'DorkPipe 0.6.5 staging ({source_sha[:12]})',
-            'body': 'Frozen Linux amd64 package store, editor VSIX candidates and language test source SDK. Verify SHA256SUMS and delivery-provenance.json.',
+            'body': 'Frozen Linux amd64 package store. Verify SHA256SUMS and delivery-provenance.json.',
             'draft': True,
             'prerelease': True,
             'make_latest': 'false',

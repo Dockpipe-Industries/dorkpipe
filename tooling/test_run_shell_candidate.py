@@ -18,7 +18,6 @@ class ShellFixtureInputTests(unittest.TestCase):
             'DOCKPIPE_WORKDIR': '/outer/source',
             'CI': 'true',
             'GOWORK': '/outer/go.work',
-            'DORKPIPE_TEST_PIPEON_SOURCE': '/outer/editor',
         }
         with patch.dict(os.environ, injected):
             environment = shell.shell_test_environment(Path('/fixture/dockpipe'))

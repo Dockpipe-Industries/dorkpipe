@@ -213,59 +213,6 @@ func TestProviderSessionContractContainsNoProtocolLeak(t *testing.T) {
 	}
 }
 
-func TestPipeonIntegrationContainsNoProtocolLeak(t *testing.T) {
-	pipeonRoot := os.Getenv("DORKPIPE_TEST_PIPEON_SOURCE")
-	if pipeonRoot == "" {
-		t.Skip("cross-repository lane requires DORKPIPE_TEST_PIPEON_SOURCE")
-	}
-	if !filepath.IsAbs(pipeonRoot) {
-		t.Fatal("DORKPIPE_TEST_PIPEON_SOURCE must be absolute")
-	}
-	editorRoot := filepath.Join("..", "..", "..", "..", "tooling", "vscode-extensions", "pipeon")
-	adapterPath := filepath.Clean(filepath.Join(editorRoot, "src", "extension.ts"))
-	paths := []string{}
-	for _, root := range []string{pipeonRoot, editorRoot} {
-		if err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if entry.IsDir() {
-				if entry.Name() == "node_modules" || entry.Name() == "out" || entry.Name() == ".git" {
-					return filepath.SkipDir
-				}
-				return nil
-			}
-			if strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".ts") {
-				paths = append(paths, path)
-			}
-			return nil
-		}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if _, err := os.Stat(adapterPath); err != nil {
-		t.Fatal(err)
-	}
-	for _, path := range paths {
-		contents, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		lower := strings.ToLower(string(contents))
-		for _, token := range []string{"appserversupervisor", "codex_app_server", "app-server", "model/rerouted", "thread/start", "thread/read", "thread/resume", "turn/start", "turn/steer", "turn/interrupt", "requestapproval", "requestuserinput", "serverrequest/resolved", "json.rawmessage", "rawmessage"} {
-			if token == "codex_app_server" && filepath.Clean(path) == adapterPath {
-				if count := strings.Count(lower, token); count != 1 {
-					t.Fatalf("Pipeon adapter selector count = %d in %s, want 1", count, path)
-				}
-				continue
-			}
-			if strings.Contains(lower, token) {
-				t.Fatalf("app server protocol boundary leak %q in %s", token, path)
-			}
-		}
-	}
-}
-
 func TestProtocolClientOffersNoRetryResumeReplayOrFallback(t *testing.T) {
 	contents, err := os.ReadFile("protocol.go")
 	if err != nil {
