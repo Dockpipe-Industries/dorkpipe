@@ -6,6 +6,7 @@ SKILLS="$ROOT/packages/dorkpipe/resolvers/dorkpipe/assets/skills"
 OBJECTIVE="$SKILLS/dorkpipe-objective-execution/instructions.md"
 HANDOFF="$SKILLS/dorkpipe-task-handoff/instructions.md"
 TOKEN="$SKILLS/dorkpipe-token-optimization/instructions.md"
+STACKS="$SKILLS/dorkpipe-pr-stacks/instructions.md"
 
 require_text() {
 	local file="$1"
@@ -26,6 +27,18 @@ reject_text() {
 		exit 1
 	fi
 }
+
+require_text "$STACKS" 'Create every pull or merge request as a draft' "all layers start in draft"
+require_text "$STACKS" 'Never mark a pull or merge request ready for review.' "agents never promote drafts"
+require_text "$STACKS" 'Only a human may authorize an external review.' "human review authority"
+require_text "$STACKS" 'Never trigger CodeRabbit reviews or re-reviews.' "no bot review requests"
+require_text "$STACKS" 'Address existing CodeRabbit findings only when instructed.' "remediation needs instructions"
+require_text "$OBJECTIVE" 'superseded action is no longer authorized' "stored goals cannot restore authority"
+require_text "$OBJECTIVE" 'Never trigger CodeRabbit reviews or re-reviews.' "no automatic review retries"
+require_text "$HANDOFF" 'current_restrictions:' "handoff records superseded steps"
+require_text "$HANDOFF" 'Remove superseded actions from pending work' "handoff retires obsolete work"
+require_text "$HANDOFF" 'apply `current_restrictions` before executing' "receiver checks current restrictions first"
+require_text "$HANDOFF" 'Keep pull requests in draft. Leave external review initiation to the human.' "receiver cannot initiate review"
 
 require_text "$OBJECTIVE" 'checkpoint_policy: automatic_within_objective' "ordinary checkpoints stay in one objective"
 require_text "$OBJECTIVE" 'handoff_policy: user_requested_only' "handoff requires the user"

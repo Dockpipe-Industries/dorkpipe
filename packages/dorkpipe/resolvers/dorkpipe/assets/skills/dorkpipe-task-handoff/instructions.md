@@ -30,7 +30,12 @@ tokens, or resolved credentials; carry opaque references and sanitized hashes on
 
 ## Preserve authority
 
-- Objective authority survives `continue_objective` until the objective terminates or the user cancels it.
+- Carry only authority that is still current. Apply later user restrictions before
+  selecting the pending action. Record superseded instructions separately from
+  the exact stored goal so the receiver can verify ownership without executing them.
+- Remove superseded actions from pending work, retry plans and completion criteria.
+  Preserve the remaining objective and its limits. Never pass on a request to
+  trigger CodeRabbit or mark a draft ready for review as an executable step.
 - Preserve exact explicit authority already granted for external, destructive, publishing, costly,
   credential-refreshing, or otherwise consequential actions; do not widen it during transport.
 - Preserve effect and retry evidence. A failed preflight or proven zero-effect attempt remains
@@ -51,6 +56,7 @@ transport_authority: user_requested
 objective_id: <stable id>
 objective_authority: <state>
 objective_state: <state>
+current_restrictions: <latest user restrictions and any superseded goal steps, or none>
 context_pressure_signals: <why handoff was offered, or not_applicable>
 
 Persistent goal:
@@ -72,7 +78,9 @@ Receiver budget:
 <one first checkpoint; affected-anchor revalidation only; quiet focused proof; reassess before another seam or broad suite>
 
 First action:
-Invoke <specialized skill>, admit durable completed proof, revalidate only affected anchors, and execute the pending boundary first.
+Verify ownership, then apply `current_restrictions` before executing any saved step.
+Keep pull requests in draft. Leave external review initiation to the human.
+Invoke <specialized skill>, admit durable completed proof, revalidate only affected anchors, and execute the first authorized pending action.
 
 Hard stops:
 <unrelated mutation and separate authority boundaries>

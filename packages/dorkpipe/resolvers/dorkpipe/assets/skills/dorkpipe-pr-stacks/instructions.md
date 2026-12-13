@@ -1,5 +1,19 @@
 # Pull and merge request stacks
 
+## External code reviews
+
+Create every pull or merge request as a draft, including every layer of a stack.
+Select draft mode at creation and verify the returned state. If the tool cannot
+create drafts, stop before publishing and report the limitation.
+Never mark a pull or merge request ready for review.
+
+Only a human may authorize an external review.
+Never trigger CodeRabbit reviews or re-reviews. This includes comments, labels,
+reviewer assignments and changes of draft state. Leave review initiation to the human.
+Read existing checks and threads when verifying a stack.
+Address existing CodeRabbit findings only when instructed. Verify fixes without
+requesting another review.
+
 ## Verify the chain
 
 Read the repository's publication guidance. Identify the hosting provider and edition, repository, intended landing branch, each open request's source and immediate target, exact head, and any recorded stack membership. Use provider readback and published Git refs; titles are for communication.

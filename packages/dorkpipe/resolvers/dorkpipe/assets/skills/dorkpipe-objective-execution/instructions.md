@@ -40,6 +40,18 @@ Inventory branch, HEAD, staged, unstaged, and untracked state. Identify user-own
 paths the objective owns. Preserve unrelated bytes. Stop `blocked` when ownership overlaps cannot
 be resolved safely.
 
+## Apply current authority
+
+Apply the user's latest instructions before acting on a saved objective. A
+superseded action is no longer authorized, even if it remains in the stored goal,
+completion criteria or retry plan. Continue the remaining work without retrying
+that action or waiting for it as a condition of completion.
+
+Create pull requests as drafts and never mark them ready for review. Only a human
+may authorize an external review. Never trigger CodeRabbit reviews or re-reviews.
+Address existing CodeRabbit findings only when instructed. Check existing results
+without requesting another review.
+
 ## Receive a continuation
 
 For `continue_objective`, treat the handoff's durable completed proof as the
