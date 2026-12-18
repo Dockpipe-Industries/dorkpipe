@@ -1,5 +1,20 @@
 # Pull and merge request stacks
 
+## External code reviews
+
+Create every pull or merge request as a draft, including every layer of a stack.
+Select draft mode at creation and verify the returned state. If the tool cannot
+create drafts, stop before publishing and report the limitation.
+Never mark a pull or merge request ready for review.
+
+Require explicit current user authorization for each external review or re-review.
+Leave reviewer selection to `dpi-pr-stacks`. If unavailable, follow an explicit
+user choice or leave the review pending. Permission to publish or fix findings
+does not authorize a review request.
+
+Read existing checks and threads first. Address findings only within the user's
+authorized scope and verify fixes locally.
+
 ## Verify the chain
 
 Read the repository's publication guidance. Identify the hosting provider and edition, repository, intended landing branch, each open request's source and immediate target, exact head, and any recorded stack membership. Use provider readback and published Git refs; titles are for communication.
