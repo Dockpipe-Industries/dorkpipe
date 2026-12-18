@@ -30,15 +30,81 @@ reject_text() {
 
 require_text "$STACKS" 'Create every pull or merge request as a draft' "all layers start in draft"
 require_text "$STACKS" 'Never mark a pull or merge request ready for review.' "agents never promote drafts"
-require_text "$STACKS" 'Only a human may authorize an external review.' "human review authority"
-require_text "$STACKS" 'Never trigger CodeRabbit reviews or re-reviews.' "no bot review requests"
-require_text "$STACKS" 'Address existing CodeRabbit findings only when instructed.' "remediation needs instructions"
 require_text "$OBJECTIVE" 'superseded action is no longer authorized' "stored goals cannot restore authority"
-require_text "$OBJECTIVE" 'Never trigger CodeRabbit reviews or re-reviews.' "no automatic review retries"
-require_text "$HANDOFF" 'current_restrictions:' "handoff records superseded steps"
 require_text "$HANDOFF" 'Remove superseded actions from pending work' "handoff retires obsolete work"
-require_text "$HANDOFF" 'apply `current_restrictions` before executing' "receiver checks current restrictions first"
-require_text "$HANDOFF" 'Keep pull requests in draft. Leave external review initiation to the human.' "receiver cannot initiate review"
+
+# Check the actual paste-ready prompt as well as the surrounding author guidance.
+python3 - "$STACKS" "$OBJECTIVE" "$HANDOFF" <<'PYTHON'
+from pathlib import Path
+import sys
+
+
+def normalize(text):
+    return " ".join(text.lower().split())
+
+
+def require_ordered(text, *steps):
+    remaining = normalize(text)
+    for step in steps:
+        _, found, remaining = remaining.partition(normalize(step))
+        if not found:
+            raise SystemExit(f"Missing or out-of-order handoff instruction: {step}")
+
+
+stacks, objective, handoff = [Path(name).read_text() for name in sys.argv[1:]]
+prompt = handoff.split("```text", 1)[1].split("```", 1)[0]
+first_action = prompt.split("First action:", 1)[1].split("Hard stops:", 1)[0]
+
+for name, instructions in [
+    ("stack", stacks),
+    ("objective", objective),
+    ("handoff prompt", first_action),
+]:
+    policy = normalize(instructions)
+    if "explicit current user authorization for each external review or re-review" not in policy:
+        raise SystemExit(f"{name} must require current review permission")
+    if "leave reviewer selection to `dpi-pr-stacks`" not in policy:
+        raise SystemExit(f"{name} must delegate reviewer selection")
+
+for path in sys.argv[1:]:
+    guidance = normalize(Path(path).read_text())
+    for conflict in (
+        "coderabbit",
+        "kodus",
+        "leave external review initiation to the human",
+        "leave review initiation to the human",
+        "carry the exact objective, completion criteria, authority",
+        "objective authority survives",
+    ):
+        if conflict in guidance:
+            raise SystemExit(f"{path} restores conflicting policy: {conflict}")
+
+require_ordered(
+    prompt,
+    "current_restrictions:",
+    "Persistent goal:",
+    "ownership evidence only",
+    "Objective contract:",
+    "current authority",
+    "remaining done_when",
+    "Pending boundary:",
+)
+require_ordered(
+    first_action,
+    "apply the latest user instructions",
+    "before accepting ownership",
+    "remove superseded actions from pending work, retries and completion criteria",
+    "verify ownership",
+    "execute only the current objective contract",
+    "first authorized pending action",
+)
+require_ordered(
+    handoff,
+    "before transfer or activation",
+    "create the transferred goal once using the current objective contract",
+    "verify the current objective and limits",
+)
+PYTHON
 
 require_text "$OBJECTIVE" 'checkpoint_policy: automatic_within_objective' "ordinary checkpoints stay in one objective"
 require_text "$OBJECTIVE" 'handoff_policy: user_requested_only' "handoff requires the user"

@@ -13,7 +13,7 @@ Every handoff declares this mode:
 | `continue_objective` | User requested continuation, including after a context-pressure warning | `dorkpipe-objective-execution` |
 
 Do not hand off after each objective checkpoint. Do not use handoff to rerank a backlog, invent the
-next slice, shrink `done_when`, broaden exclusions, or turn context into authority.
+next slice, discard active `done_when` criteria, broaden exclusions, or turn context into authority.
 
 ## Capture current state
 
@@ -30,18 +30,15 @@ tokens, or resolved credentials; carry opaque references and sanitized hashes on
 
 ## Preserve authority
 
-- Carry only authority that is still current. Apply later user restrictions before
-  selecting the pending action. Record superseded instructions separately from
-  the exact stored goal so the receiver can verify ownership without executing them.
-- Remove superseded actions from pending work, retry plans and completion criteria.
-  Preserve the remaining objective and its limits. Never pass on a request to
-  trigger CodeRabbit or mark a draft ready for review as an executable step.
-- Preserve exact explicit authority already granted for external, destructive, publishing, costly,
-  credential-refreshing, or otherwise consequential actions; do not widen it during transport.
-- Preserve effect and retry evidence. A failed preflight or proven zero-effect attempt remains
-  recoverable in the objective; partial or unknown effects still require read-back before retry.
-- Handoff never grants commit, push, cleanup, publication, cost, credential, retry, or external
-  resource authority that the source objective did not already have.
+Apply the latest user instructions before preparing the handoff and again on receipt.
+Later instructions override conflicting saved steps and earlier permissions.
+Remove superseded actions from pending work, retry plans and completion criteria.
+Preserve unaffected permissions and limits. If the user cancels the objective,
+stop without transferring it.
+
+Preserve effect and retry evidence separately from permission to retry.
+A failed preflight or proven zero-effect attempt remains retryable only while
+authorized. Read back partial or unknown effects before any authorized retry.
 
 ## Write the continuation prompt
 
@@ -56,14 +53,14 @@ transport_authority: user_requested
 objective_id: <stable id>
 objective_authority: <state>
 objective_state: <state>
-current_restrictions: <latest user restrictions and any superseded goal steps, or none>
+current_restrictions: <latest user instructions and superseded actions, or none>
 context_pressure_signals: <why handoff was offered, or not_applicable>
 
 Persistent goal:
-<source goal status, exact objective if active, remaining limits, ownership transfer result and receiver instructions>
+<ownership evidence only: source status, exact stored goal if active, transfer receipt and remaining budget>
 
 Objective contract:
-<authorized objective, done_when, invariants, exclusions, verification and terminal policy>
+<current authority, authorized objective, remaining done_when, invariants, exclusions, verification and terminal policy>
 
 Anchors and protected state:
 <live checkout and ownership evidence>
@@ -72,14 +69,21 @@ Completed proof:
 <durable facts only>
 
 Pending boundary:
-<next checkpoint or exact gate action; do not invent a successor>
+<next authorized checkpoint or none if complete; do not invent a successor>
 
 Receiver budget:
 <one first checkpoint; affected-anchor revalidation only; quiet focused proof; reassess before another seam or broad suite>
 
 First action:
-Verify ownership, then apply `current_restrictions` before executing any saved step.
-Keep pull requests in draft. Leave external review initiation to the human.
+Apply the latest user instructions before accepting ownership. Keep all compatible
+`current_restrictions`. If cancelled, stop. Remove superseded actions from pending
+work, retries and completion criteria before selecting the next step.
+Verify ownership using the stored goal and transfer receipt. Execute only the current objective contract.
+Keep pull and merge requests in draft.
+Require explicit current user authorization for each external review or re-review.
+Leave reviewer selection to `dpi-pr-stacks`. If unavailable, follow an explicit
+user choice or leave the review pending. Permission to publish or fix findings
+does not authorize a review request.
 Invoke <specialized skill>, admit durable completed proof, revalidate only affected anchors, and execute the first authorized pending action.
 
 Hard stops:
@@ -98,17 +102,20 @@ state separately from the conversation. Distinguish an active goal from a paused
 goal, no goal, and unknown state. Never activate an inactive goal or invent one from chat.
 An ordinary handoff without a persistent goal still follows the existing delivery rules.
 
-For an active goal, carry the exact objective, completion criteria, authority, stop conditions
-and remaining budget. Include these steps in the continuation prompt, ahead of execution:
+For an active goal, keep the exact stored goal as ownership evidence. Use only
+current permissions, completion criteria, stop conditions and remaining budget
+for execution. Include these steps in the continuation prompt before work begins:
 
 1. Verify the source released ownership using the transfer receipt or confirmed pause in
    the prompt. Inspect the receiving task's own goal state before creating anything.
-2. Keep a matching active goal. If absent, create the transferred goal once with the carried
-   constraints. Never overwrite a different goal, restart a paused goal or reset a budget.
-3. Read back the receiver's active goal and verify the objective and limits before doing work.
+   Before transfer or activation, stop if the host would enforce a superseded step.
+2. Keep a matching active goal. If absent, create the transferred goal once using the
+   current objective contract. Never overwrite a different goal, restart a paused goal or reset a budget.
+3. Read back the receiver's active goal and verify the current objective and limits.
    If ownership is uncertain or the host cannot preserve the constraints, stop and report the
    specific action needed. Never start a second execution loop.
 
+Check that the host can preserve the current contract before releasing the source.
 Prefer an atomic host transfer when available. Otherwise, after preparing the prompt and
 checking the delivery route, pause only the matching source goal when authorized and verify
 the paused state before dispatch. Record that result in the prompt. If the host requires

@@ -47,10 +47,13 @@ superseded action is no longer authorized, even if it remains in the stored goal
 completion criteria or retry plan. Continue the remaining work without retrying
 that action or waiting for it as a condition of completion.
 
-Create pull requests as drafts and never mark them ready for review. Only a human
-may authorize an external review. Never trigger CodeRabbit reviews or re-reviews.
-Address existing CodeRabbit findings only when instructed. Check existing results
-without requesting another review.
+Create pull and merge requests as drafts and never mark them ready for review.
+Read existing results and address findings only when authorized.
+
+Require explicit current user authorization for each external review or re-review.
+Leave reviewer selection to `dpi-pr-stacks`. If unavailable, follow an explicit
+user choice or leave the review pending. Permission to publish or fix findings
+does not authorize a review request.
 
 ## Receive a continuation
 
@@ -61,7 +64,8 @@ checkpoint directly requires it.
 
 The fresh task starts with this receiver budget:
 
-- own the single `Pending boundary` as the first checkpoint;
+- reconcile `current_restrictions` with the latest user instructions;
+- take the first still-authorized action in the pending work as the first checkpoint;
 - admit supporting work only when it is strictly required to complete that checkpoint;
 - after that checkpoint, update durable state before selecting another materially different seam;
 - continue in the receiving task until completion or until the user requests another handoff.
@@ -168,7 +172,7 @@ Use `dorkpipe-task-handoff` only when the user requests a fresh task. Context pr
 warn and offer the option, not authority to create a task. Ordinary checkpoint completion, external
 mutation, deployment, credential work, preflight failure, and retry are never handoff triggers.
 
-For `continue_objective`, carry the same objective id, authority, remaining `done_when`, exclusions,
+For `continue_objective`, carry the same objective id, current authority, remaining `done_when`, exclusions,
 dirty-tree ownership, completed proof, and next checkpoint. Task creation continues the objective;
 it does not approve a newly invented scope.
 

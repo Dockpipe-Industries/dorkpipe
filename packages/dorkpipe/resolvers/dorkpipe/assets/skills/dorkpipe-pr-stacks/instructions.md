@@ -7,12 +7,13 @@ Select draft mode at creation and verify the returned state. If the tool cannot
 create drafts, stop before publishing and report the limitation.
 Never mark a pull or merge request ready for review.
 
-Only a human may authorize an external review.
-Never trigger CodeRabbit reviews or re-reviews. This includes comments, labels,
-reviewer assignments and changes of draft state. Leave review initiation to the human.
-Read existing checks and threads when verifying a stack.
-Address existing CodeRabbit findings only when instructed. Verify fixes without
-requesting another review.
+Require explicit current user authorization for each external review or re-review.
+Leave reviewer selection to `dpi-pr-stacks`. If unavailable, follow an explicit
+user choice or leave the review pending. Permission to publish or fix findings
+does not authorize a review request.
+
+Read existing checks and threads first. Address findings only within the user's
+authorized scope and verify fixes locally.
 
 ## Verify the chain
 
