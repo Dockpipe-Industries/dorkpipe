@@ -11,10 +11,10 @@ contracts. No separate application, registry service or mandatory container stac
 
 ## Reuse First
 
-Inspect the current curated skill sources, target-neutral IDs, skills.render workflow,
-renderer validation/section overrides and Codex/Claude/generic target adapters before
-adding anything. Existing rendering is a reuse point, not proof of a complete skills
-manager or safe multi-source lifecycle. Preserve current supported skill IDs and outputs.
+Inspect the portable IDs and export contract in
+[dockpipe-skills](https://github.com/Dockpipe-Industries/dockpipe-packages/tree/master/packages/dockpipe-skills).
+The DorkPipe compatibility renderer has no bundled definitions. Preserve the
+package's ownership and provider-specific handoff behavior.
 
 ## Proposed Scope
 

@@ -1,9 +1,9 @@
 name: skills.render
-title: Export agent skills
+title: Render DorkPipe skill definitions
 catalog_type: workflow
 categories: [ai, development]
 namespace: dockpipeproject
-description: Export the packaged agent skills for your selected coding assistant.
+description: Compatibility renderer without bundled skills. Use dockpipe-skills and skills.export for Dockpipe assistant skills.
 docker_preflight: false
 platforms: [windows, deb, macos]
 dependencies:

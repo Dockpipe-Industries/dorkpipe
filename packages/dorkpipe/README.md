@@ -13,38 +13,18 @@ Dockpipe source checkout in the consuming repo.
 | **`dorkpipe-self-analysis-stack/`** | Compose sidecar + analysis |
 | **`dorkpipe/`** | Small domain **`config.yml`** pack (namespace wiring) |
 | **`user-insight-process/`** | Host workflow: queue → **`insights.json`** — **`resolvers/user-insight-process/README.md`** |
-| **`workflows/skills.render/`** | Package workflow that renders curated DorkPipe skills to target-specific local formats |
+| **`workflows/skills.render/`** | Compatibility renderer with no bundled definitions |
 | **`workflows/orchestrate.stack/`** | Package workflow wrapper that owns stack lifecycle around the standard orchestration flow |
 | **`workflows/example.brain/`** | Package workflow starter that seeds repo-native brain docs under `docs/agents/brain/` for repos |
 
 Go code for the orchestrator lives in **`lib/`** (module **`dorkpipe.orchestrator`**) — this tree is **YAML + assets** only (not the Go module).
 
-## Skills Renderer
+## Assistant skills
 
-Curated DorkPipe skill sources live under **`resolvers/dorkpipe/assets/skills/`**. Render them
-through the package workflow:
-
-```bash
-dockpipe --package dorkpipe --workflow skills.render -- --target codex
-dockpipe --package dorkpipe --workflow skills.render -- --target claude
-```
-
-Codex defaults to **`~/.codex/skills/<skill-name>/SKILL.md`**. Claude defaults to
-**`~/.claude/skills/<skill-name>/SKILL.md`**. Target names are adapters; skill ids in
-**`AGENTS.md`** and **`docs/agents/index.yaml`** stay target-independent.
-
-Skills share `skill.yml` metadata and `instructions.md`. An optional
-`instructions.<target>.md` file (`claude`, `codex`, or `generic`) replaces selected shared
-sections for that render target. Start the override with a `##` heading matching a shared
-section, then provide its complete replacement; repeat for other sections as needed.
-Unmentioned sections remain shared, in their original order. Headings inside fenced code
-blocks are not section boundaries. Unknown or duplicate override headings fail rendering.
-Metadata stays shared, and render markers hash the final target-specific output.
-
-For example, `dorkpipe-task-handoff/instructions.claude.md` replaces the receiver and delivery
-sections so Claude returns a prompt for the user to paste into a fresh chat in the saved
-checkout. Codex retains native task creation. Use section replacements instead of appending
-contradictory provider instructions or duplicating the full skill.
+Use [dockpipe-skills](https://github.com/Dockpipe-Industries/dockpipe-packages/tree/master/packages/dockpipe-skills)
+and its `skills.export` workflow to list or stage portable skill directories.
+Install reviewed exports into the provider's skills directory. The compatibility
+workflow `skills.render` ships with no definitions and leaves existing files alone.
 
 ## Agentic Orchestration Lanes
 
@@ -60,14 +40,10 @@ artifact graph without calling live model backends.
 
 When Codex or Claude lanes run in containers, DorkPipe seeds the matching host skill directory into
 the worker home before launching the CLI: **`~/.codex/skills`** for Codex and **`~/.claude/skills`**
-for Claude. DorkPipe now stages a run-local merged skills directory first: it copies the user's
-existing provider skills, then overlays the curated DorkPipe rendered skills for that provider, and
-mounts the merged result read-only into the worker. This keeps user skills available while making
-the DorkPipe routing/script skills deterministic for every run. Set
-**`DORKPIPE_ORCH_CONTAINER_SKILLS=never`** to disable skill propagation, or set
-**`DORKPIPE_ORCH_CODEX_SKILLS_DIR`**, **`DORKPIPE_ORCH_CLAUDE_SKILLS_DIR`**, or
-**`DORKPIPE_ORCH_SKILLS_DIR`** to override the base host skill source that gets merged before the
-curated overlay.
+for Claude. DorkPipe stages the selected host directory read-only without rendering
+additional skills. Set `DORKPIPE_ORCH_CONTAINER_SKILLS=never` to disable propagation.
+Use `DORKPIPE_ORCH_CODEX_SKILLS_DIR`, `DORKPIPE_ORCH_CLAUDE_SKILLS_DIR` or
+`DORKPIPE_ORCH_SKILLS_DIR` to select an exported directory instead.
 
 To explicitly update the host Codex CLI, run the package-owned workflow below. It asks for a
 system-change confirmation, updates through npm, and verifies the App Server schema; ordinary

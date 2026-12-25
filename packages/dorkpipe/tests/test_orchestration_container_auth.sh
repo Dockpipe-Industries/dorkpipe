@@ -14,7 +14,6 @@ fake_dockpipe="$tmp/dockpipe"
 fake_docker="$tmp/docker"
 fake_codex="$tmp/codex"
 fake_claude="$tmp/claude"
-fake_skills_render="$tmp/skills-render"
 fake_orchestrate_helper="$tmp/orchestrate-helper"
 fake_args="$tmp/args.txt"
 fake_docker_args="$tmp/docker-args.txt"
@@ -181,34 +180,6 @@ exit 1
 SH
 chmod +x "$fake_claude"
 cp "$fake_claude" "$tmp/claude.exe"
-cat >"$fake_skills_render" <<'SH'
-#!/usr/bin/env bash
-set -euo pipefail
-target=""
-output=""
-while (($#)); do
-  case "${1:-}" in
-    --target)
-      target="${2:-}"
-      shift 2
-      ;;
-    --output)
-      output="${2:-}"
-      shift 2
-      ;;
-    --force)
-      shift
-      ;;
-    *)
-      shift
-      ;;
-  esac
-done
-[[ -n "${target}" && -n "${output}" ]] || exit 1
-mkdir -p "${output}/dorkpipe-core-review"
-printf '# curated %s skill\n' "${target}" > "${output}/dorkpipe-core-review/SKILL.md"
-SH
-chmod +x "$fake_skills_render"
 cat >"$fake_orchestrate_helper" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -303,7 +274,7 @@ export DORKPIPE_ORCH_ROOT="$tmp/orchestrate"
 export DOCKPIPE_CONTAINER_MOUNTS=$'C:\\Source\\UniteHere:/UniteHere:ro\nC:\\docs\\UniteHere\\Design Notes:/DesignNotes:ro'
 export DORKPIPE_ORCH_WORKER_CWD="/UniteHere"
 export DORKPIPE_ORCH_CONTAINER_IMAGE_PACKAGES="make cmake"
-export DOCKPIPE_SKILLS_RENDER_BIN="$fake_skills_render"
+export DOCKPIPE_SKILLS_RENDER_BIN=/bin/false
 export DORKPIPE_ORCH_HELPER_BIN="$fake_orchestrate_helper"
 export PATH="$tmp:$PATH"
 hash -r
@@ -320,9 +291,9 @@ grep -Fq -- "task=source_analyst" "$tmp/operation-fail.err"
 grep -Fq -- 'error="failed on purpose"' "$tmp/operation-fail.err"
 mkdir -p "$DORKPIPE_ORCH_ROOT"
 mkdir -p "$HOME/.codex"
-mkdir -p "$HOME/.codex/skills/dorkpipe-package-authoring"
+mkdir -p "$HOME/.codex/skills/dockpipe-package-authoring"
 mkdir -p "$HOME/.claude"
-mkdir -p "$HOME/.claude/skills/dorkpipe-package-authoring"
+mkdir -p "$HOME/.claude/skills/dockpipe-package-authoring"
 mkdir -p "$HOME/.claude/projects"
 export DORKPIPE_ORCH_AUTH_LOGIN_ON_MISSING="never"
 if dorkpipe_orchestrate_auth_preflight codex 2>"$tmp/codex-auth-never.err"; then
@@ -353,13 +324,13 @@ grep -Fq -- "login=performed" "$tmp/claude-auth-login.err"
 grep -qx -- "claude:auth login" "$fake_login_args"
 unset DORKPIPE_ORCH_AUTH_LOGIN_ON_MISSING
 printf '{"auth_mode":"chatgpt"}\n' > "$HOME/.codex/auth.json"
-printf '# skill\n' > "$HOME/.codex/skills/dorkpipe-package-authoring/SKILL.md"
+printf '# skill\n' > "$HOME/.codex/skills/dockpipe-package-authoring/SKILL.md"
 printf '{"claudeAiOauth":{}}\n' > "$HOME/.claude/.credentials.json"
 printf '{"oauthAccount":{}}\n' > "$HOME/.claude.json"
 printf '{"limits":[]}\n' > "$HOME/.claude/policy-limits.json"
 printf '{"settings":[]}\n' > "$HOME/.claude/remote-settings.json"
 printf '{"project":true}\n' > "$HOME/.claude/projects/example.json"
-printf '# skill\n' > "$HOME/.claude/skills/dorkpipe-package-authoring/SKILL.md"
+printf '# skill\n' > "$HOME/.claude/skills/dockpipe-package-authoring/SKILL.md"
 consumer_root="$tmp/consumer-repo"
 mkdir -p "$consumer_root"
 saved_root="$ROOT"
@@ -401,8 +372,8 @@ grep -q -- "Do not use apply_patch" "$prompt"
 dorkpipe_orchestrate_run_container_worker codex "$prompt" "$response"
 
 codex_stage_dir="$DORKPIPE_ORCH_ROOT/skills/codex"
-[[ -f "$codex_stage_dir/dorkpipe-package-authoring/SKILL.md" ]]
-[[ -f "$codex_stage_dir/dorkpipe-core-review/SKILL.md" ]]
+[[ -f "$codex_stage_dir/dockpipe-package-authoring/SKILL.md" ]]
+diff -r -x .dorkpipe-orch-host-skills-ready "$HOME/.codex/skills" "$codex_stage_dir"
 
 grep -qx -- "--resolver" "$fake_args"
 grep -qx -- "codex" "$fake_args"
@@ -492,8 +463,8 @@ grep -Eq -- ":/dockpipe-auth/codex:ro$" "$fake_args"
 rm -f "$fake_args" "$response"
 dorkpipe_orchestrate_run_container_worker claude "$prompt" "$response"
 claude_stage_dir="$DORKPIPE_ORCH_ROOT/skills/claude"
-[[ -f "$claude_stage_dir/dorkpipe-package-authoring/SKILL.md" ]]
-[[ -f "$claude_stage_dir/dorkpipe-core-review/SKILL.md" ]]
+[[ -f "$claude_stage_dir/dockpipe-package-authoring/SKILL.md" ]]
+diff -r -x .dorkpipe-orch-host-skills-ready "$HOME/.claude/skills" "$claude_stage_dir"
 grep -Eq -- ":/dockpipe-auth/claude:ro$" "$fake_args"
 grep -Eq -- ":/dockpipe-auth/claude-config/.claude.json:ro$" "$fake_args"
 unset CODEX_HOME

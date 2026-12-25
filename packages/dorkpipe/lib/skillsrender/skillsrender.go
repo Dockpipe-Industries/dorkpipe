@@ -73,6 +73,12 @@ func Run(args []string, env map[string]string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
+
+	if len(selected) == 0 {
+		fmt.Fprintln(stdout, "No bundled skills. Use dockpipe-skills (skills.export) for Dockpipe assistant skills.")
+		return nil
+	}
+
 	base, err := resolveOutputBase(cfg.Target, cfg.Output)
 	if err != nil {
 		return err

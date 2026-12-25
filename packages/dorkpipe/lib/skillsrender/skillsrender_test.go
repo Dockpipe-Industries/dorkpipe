@@ -178,3 +178,30 @@ func TestRunStillProtectsModifiedManagedRender(t *testing.T) {
 		t.Fatalf("modified managed render was overwritten: %s", rendered)
 	}
 }
+
+func TestEmptyCatalogLeavesProviderFilesUntouched(t *testing.T) {
+	root := t.TempDir()
+	assets := filepath.Join(root, "assets")
+	if err := os.MkdirAll(filepath.Join(assets, "skills"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	env := map[string]string{"DOCKPIPE_ASSETS_DIR": assets}
+	output := filepath.Join(root, "output")
+	var report bytes.Buffer
+	if err := Run([]string{"--target", "codex", "--output", output}, env, &report, &report); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := os.Stat(output); !os.IsNotExist(err) {
+		t.Fatalf("empty catalog should leave output absent, stat returned %v", err)
+	}
+
+	if !strings.Contains(report.String(), "dockpipe-skills") {
+		t.Fatalf("missing migration guidance in %q", report.String())
+	}
+
+	if err := Run([]string{"--skills", "unknown", "--output", output}, env, &report, &report); err == nil {
+		t.Fatal("explicit unknown selection should still fail")
+	}
+}

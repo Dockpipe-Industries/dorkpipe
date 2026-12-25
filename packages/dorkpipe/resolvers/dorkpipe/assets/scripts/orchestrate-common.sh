@@ -545,43 +545,11 @@ dorkpipe_orchestrate_container_skills_stage_dir() {
   printf '%s\n' "${DORKPIPE_ORCH_ROOT}/skills/${provider}"
 }
 
-dorkpipe_orchestrate_skills_render_bin() {
-  local render_bin dockpipe_bin
-  if [[ -n "${DOCKPIPE_SKILLS_RENDER_BIN:-}" && -x "${DOCKPIPE_SKILLS_RENDER_BIN}" ]]; then
-    printf '%s\n' "${DOCKPIPE_SKILLS_RENDER_BIN}"
-    return 0
-  fi
-  render_bin="${DOCKPIPE_ASSETS_DIR:-}/tooling/bin/$(case "${OS:-}:${OSTYPE:-}:${MSYSTEM:-}" in Windows_NT:*|*:msys*:*|*:cygwin*:*|*:*:MINGW*) printf 'windows' ;; darwin*:*|*:darwin*:* ) printf 'darwin' ;; *) printf 'linux' ;; esac)/skills-render$(case "${OS:-}:${OSTYPE:-}:${MSYSTEM:-}" in Windows_NT:*|*:msys*:*|*:cygwin*:*|*:*:MINGW*) printf '.exe' ;; *) printf '' ;; esac)"
-  if [[ -x "${render_bin}" ]]; then
-    printf '%s\n' "${render_bin}"
-    return 0
-  fi
-  render_bin="$(dockpipe_sdk require tooling-bin skills-render 2>/dev/null || true)"
-  if [[ -n "${render_bin}" && -x "${render_bin}" ]]; then
-    printf '%s\n' "${render_bin}"
-    return 0
-  fi
-  dockpipe_bin="$(dorkpipe_orchestrate_dockpipe_bin)" || return 1
-  "${dockpipe_bin}" package build source --workdir "${ROOT}" --only dorkpipe >/dev/null
-  render_bin="$(dockpipe_sdk require tooling-bin skills-render 2>/dev/null || true)"
-  [[ -n "${render_bin}" && -x "${render_bin}" ]] || return 1
-  printf '%s\n' "${render_bin}"
-}
-
-dorkpipe_orchestrate_render_curated_skills() {
-  local provider="${1:?provider}"
-  local output_dir="${2:?output dir}"
-  local render_bin
-  render_bin="$(dorkpipe_orchestrate_skills_render_bin)" || return 1
-  mkdir -p "${output_dir}"
-  "${render_bin}" --target "${provider}" --output "${output_dir}" --force >/dev/null
-}
-
 dorkpipe_orchestrate_prepare_container_skills_dir() {
   local provider="${1:?provider}"
   local stage_dir source_dir stamp_file
   stage_dir="$(dorkpipe_orchestrate_container_skills_stage_dir "${provider}")"
-  stamp_file="${stage_dir}/.dorkpipe-orch-skills-ready"
+  stamp_file="${stage_dir}/.dorkpipe-orch-host-skills-ready"
   if [[ -f "${stamp_file}" ]]; then
     printf '%s\n' "${stage_dir}"
     return 0
@@ -592,7 +560,6 @@ dorkpipe_orchestrate_prepare_container_skills_dir() {
   if [[ -n "${source_dir}" && -d "${source_dir}" ]]; then
     cp -a "${source_dir}/." "${stage_dir}/" 2>/dev/null || true
   fi
-  dorkpipe_orchestrate_render_curated_skills "${provider}" "${stage_dir}" || return 1
   printf 'provider=%s\nsource=%s\n' "${provider}" "${source_dir:-}" > "${stamp_file}"
   printf '%s\n' "${stage_dir}"
 }
