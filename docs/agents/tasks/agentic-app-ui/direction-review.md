@@ -52,7 +52,7 @@ platform UI, release readiness or provider guarantees.
 | Context authority | Existing runtime policy and permissions | Retrieved text cannot override repository rules or approve actions; conflicts must be visible |
 | Privacy | Existing project/source scope and credential references | Filter before retrieval/snippets/traversal; isolate caches, exports and public/private targets |
 | Chat/models | Existing guarded provider/session/event adapters | Shared sessions, context visibility, cancel/resume and user-selected targets; no default new service stack |
-| Skills manager (deferred) | Existing curated skill sources, target-neutral IDs and Codex/Claude/generic renderer | DORK-002 owns catalog/provenance, version/scope selection, target rendering and safe update/removal; skills never grant permissions |
+| Skills manager (deferred) | Portable skills and target-neutral IDs from `dockpipe-skills`, plus the DorkPipe compatibility renderer | DORK-002 owns catalog/provenance, version/scope selection, target rendering and safe update/removal; skills never grant permissions |
 | Editor/Pipeon | Two published extension identities and frozen consumer pins | Retirement remains undecided; inventory settings/sessions/commands and define migration/rollback |
 | Identity/approvals | Existing authentication and approval reuse candidates | TASK-042 identity, TASK-039 capability policy and TASK-038 domain grants stay separate |
 | Lifecycle/data | Existing package state and operation results | Disable/update/uninstall semantics for watchers, workers, contributions and retained data |
@@ -96,8 +96,8 @@ meet their actual enforcement/authentication requirements before release.
 
 ## Deferred Skills Manager
 
-DorkPipe's DORK-002 owns skills management, extending the existing skill renderer and
-provider adapters. Target a Skills view inside DockPipe over shared CLI/API operations,
+DorkPipe's DORK-002 owns skills management. Consume the portable definitions from
+`dockpipe-skills` and preserve provider-specific behavior. Target a Skills view inside DockPipe over shared CLI/API operations,
 with authorized skill discovery/context access routed through the unified MCP gateway.
 Keep canonical skill content, source/version/digest, project/global scope, target render
 status and conflicts inspectable. Reuse knowledge/context for relevant selection without

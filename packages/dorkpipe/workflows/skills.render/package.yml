@@ -1,12 +1,12 @@
 schema: 1
 kind: workflow
 name: skills.render
-title: Export agent skills
+title: Render DorkPipe skill definitions
 catalog_type: workflow
 categories: [ai, development]
 version: 0.6.5
 min_dockpipe_version: 0.6.17
-description: Export the packaged agent skills for your selected coding assistant.
+description: Compatibility renderer without bundled skills. Use dockpipe-skills and skills.export for Dockpipe assistant skills.
 author: Dockpipe
 license: Apache-2.0
 repository: https://github.com/Dockpipe-Industries/dorkpipe
